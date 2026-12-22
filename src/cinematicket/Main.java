@@ -6,6 +6,7 @@ import cinematicket.interfaces.MetodePembayaran;
 import cinematicket.model.*;
 import cinematicket.service.PemesananService;
 import cinematicket.service.PembayaranService;
+import cinematicket.dao.PelangganDao;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -48,6 +49,19 @@ if (koneksi != null) {
         if (!nama.isEmpty()) {
             pelanggan.setNama(nama);
         }
+
+        // Menyimpan data pelanggan ke database.
+        PelangganDao pelangganDao = new PelangganDao();
+
+        boolean pelangganTersimpan = pelangganDao.simpan(pelanggan);
+
+        if (pelangganTersimpan) {
+            System.out.println("Data pelanggan berhasil disimpan ke database!");
+        } else {
+            System.out.println("Data pelanggan gagal disimpan.");
+            return;
+        }
+
 
         // 1. Pengguna memilih film.
         List<Film> daftarFilm = bioskop.getDaftarFilm();
