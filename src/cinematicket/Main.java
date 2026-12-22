@@ -17,6 +17,22 @@ public class Main {
     private static final Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
+
+        java.sql.Connection koneksi = KoneksiDatabase.getConnection();
+
+if (koneksi != null) {
+    System.out.println("Berhasil terhubung ke database cinema_ticket!");
+
+    try {
+        koneksi.close();
+    } catch (java.sql.SQLException e) {
+        System.out.println("Gagal menutup koneksi: " + e.getMessage());
+    }
+
+} else {
+    System.out.println("Database belum dapat diakses.");
+}
+
         Bioskop bioskop = buatDataAwal();
 
         System.out.println("==================================");
