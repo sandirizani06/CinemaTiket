@@ -38,3 +38,8 @@ java -cp out cinematicket.Main
 - Pembayaran hanya simulasi, tidak terhubung ke bank atau payment gateway.
 - Data disimpan di memori dan akan hilang ketika program ditutup.
 - Username dan password pada contoh hanya untuk latihan; jangan gunakan penyimpanan password seperti ini untuk aplikasi nyata.
+
+
+javac -d out -cp "lib/*" -sourcepath src src/cinematicket/Main.java
+
+java -cp "out;lib/*" cinematicket.Main

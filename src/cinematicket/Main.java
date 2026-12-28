@@ -7,6 +7,13 @@ import cinematicket.model.*;
 import cinematicket.service.PemesananService;
 import cinematicket.service.PembayaranService;
 import cinematicket.dao.PelangganDao;
+import cinematicket.dao.FilmDao;
+import cinematicket.dao.StudioDao;
+import cinematicket.dao.KursiDao;
+import cinematicket.dao.JadwalDao;
+import cinematicket.dao.PemesananDao;
+import cinematicket.dao.PembayaranDao;
+import cinematicket.dao.TiketDao;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -34,7 +41,77 @@ if (koneksi != null) {
     System.out.println("Database belum dapat diakses.");
 }
 
-        Bioskop bioskop = buatDataAwal();
+Bioskop bioskop = buatDataAwal();
+
+// Menyimpan seluruh data film ke database.
+FilmDao filmDao = new FilmDao();
+
+    for (Film film : bioskop.getDaftarFilm()) {
+
+    boolean filmTersimpan = filmDao.simpan(film);
+
+    if (filmTersimpan) {
+        System.out.println("Film berhasil disimpan: "
+                + film.getJudul());
+    } else {
+        System.out.println("Gagal menyimpan film: "
+                + film.getJudul());
+
+        return;
+    }
+}
+
+// Menyimpan data studio ke database.
+StudioDao studioDao = new StudioDao();
+
+for (Studio studio : bioskop.getDaftarStudio()) {
+
+    boolean studioTersimpan = studioDao.simpan(studio);
+
+    if (studioTersimpan) {
+        System.out.println("Studio berhasil disimpan: "
+                + studio.getNamaStudio());
+    } else {
+        System.out.println("Gagal menyimpan studio: "
+                + studio.getNamaStudio());
+        return;
+    }
+}
+
+// Menyimpan data kursi ke database.
+KursiDao kursiDao = new KursiDao();
+
+for (Studio studio : bioskop.getDaftarStudio()) {
+
+    boolean kursiTersimpan = kursiDao.simpan(studio);
+
+    if (kursiTersimpan) {
+        System.out.println("Kursi berhasil disimpan untuk studio: "
+                + studio.getNamaStudio());
+    } else {
+        System.out.println("Gagal menyimpan kursi untuk studio: "
+                + studio.getNamaStudio());
+        return;
+    }
+}
+
+
+// Menyimpan data jadwal ke database.
+JadwalDao jadwalDao = new JadwalDao();
+
+for (Jadwal jadwal : bioskop.getDaftarJadwal()) {
+
+    boolean jadwalTersimpan = jadwalDao.simpan(jadwal);
+
+    if (jadwalTersimpan) {
+        System.out.println("Jadwal berhasil disimpan: "
+                + jadwal.getIdJadwal());
+    } else {
+        System.out.println("Gagal menyimpan jadwal: "
+                + jadwal.getIdJadwal());
+        return;
+    }
+}
 
         System.out.println("==================================");
         System.out.println("       SELAMAT DATANG DI CINEMA TICKET");
@@ -128,6 +205,18 @@ if (koneksi != null) {
             return;
         }
 
+        // Menyimpan data pemesanan ke database.
+        PemesananDao pemesananDao = new PemesananDao();
+
+        boolean pemesananTersimpan = pemesananDao.simpan(pemesanan);
+
+        if (pemesananTersimpan) {
+            System.out.println("Data pemesanan berhasil disimpan ke database!");
+        } else {
+            System.out.println("Data pemesanan gagal disimpan.");
+            return;
+    }
+
         // 4. Tampilkan ringkasan pemesanan.
         System.out.println("\n========== RINGKASAN PEMESANAN ==========");
         System.out.println("Nama pemesan : " + pelanggan.getNama());
@@ -173,12 +262,42 @@ if (koneksi != null) {
                 uangDibayar
         );
 
+        // Menyimpan data pembayaran ke database.
+        PembayaranDao pembayaranDao = new PembayaranDao();
+
+        boolean pembayaranTersimpan =
+                pembayaranDao.simpan(pembayaran, pemesanan);
+
+        if (pembayaranTersimpan) {
+            System.out.println(
+                    "Data pembayaran berhasil disimpan ke database!");
+        } else {
+            System.out.println(
+                    "Data pembayaran gagal disimpan.");
+            return;
+        }
+
+
         // 7. Tampilkan bukti pembayaran.
         System.out.println("\n========== HASIL PEMBAYARAN ==========");
         pembayaran.tampilkanBuktiPembayaran();
+        
 
         // 8. Tampilkan tiket jika pembayaran berhasil.
         if (pembayaran.getStatusPembayaran().name().equals("BERHASIL")) {
+
+            // Menyimpan tiket ke database.
+            TiketDao tiketDao = new TiketDao();
+
+            boolean tiketTersimpan = tiketDao.simpanSemua(pemesanan);
+
+            if (!tiketTersimpan) {
+                System.out.println("Data tiket gagal disimpan.");
+                return;
+            }
+
+            System.out.println(
+                    "Data tiket berhasil disimpan ke database!");
 
             System.out.println("\n========== E-TIKET ==========");
 
@@ -191,11 +310,31 @@ if (koneksi != null) {
                     "Terima kasih telah memesan tiket di CinemaTicket!");
 
         } else {
+
             System.out.println(
                     "Pembayaran gagal. Tiket belum diterbitkan.");
-        }
-    }
 
+            // Membatalkan pemesanan dan melepaskan kursi.
+            boolean berhasilDibatalkan =
+                pemesananDao.batalkan(pemesanan);
+
+            if (berhasilDibatalkan) {
+                System.out.println(
+                        "Pemesanan berhasil dibatalkan.");
+
+                System.out.println(
+                        "Kursi sekarang tersedia untuk dipesan kembali.");
+
+            } else {
+                System.out.println(
+                        "Pemesanan gagal dibatalkan. "
+                        + "Silakan periksa database.");
+            }
+        }
+
+    } // Penutup method main()
+
+        
     // Membuat data awal bioskop.
     private static Bioskop buatDataAwal() {
         Bioskop bioskop = new Bioskop("CinemaTicket");
