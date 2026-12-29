@@ -6,6 +6,7 @@ import cinematicket.model.Jadwal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.ResultSet;
 
 public class JadwalDao {
 
@@ -45,6 +46,56 @@ public class JadwalDao {
         } catch (SQLException e) {
 
             System.out.println("Gagal menyimpan data jadwal!");
+            System.out.println("Pesan error: " + e.getMessage());
+
+            return false;
+        }
+    }
+        // Memuat kursi yang sudah dipesan dari database.
+    public boolean muatKursiTerpesan(Jadwal jadwal) {
+
+        String sql = "SELECT k.nomor_kursi "
+                + "FROM detail_pemesanan d "
+                + "JOIN kursi k ON d.id_kursi = k.id_kursi "
+                + "WHERE d.id_jadwal = ? "
+                + "AND d.status_detail = 'AKTIF'";
+
+        try (Connection koneksi = KoneksiDatabase.getConnection()) {
+
+            if (koneksi == null) {
+                return false;
+            }
+
+            try (PreparedStatement statement =
+                    koneksi.prepareStatement(sql)) {
+
+                statement.setString(1, jadwal.getIdJadwal());
+
+                try (ResultSet hasil = statement.executeQuery()) {
+
+                    while (hasil.next()) {
+
+                        String nomorKursi =
+                                hasil.getString("nomor_kursi");
+
+                        // Menandai kursi sebagai sudah dipesan
+                        // pada objek jadwal di memori Java.
+                        boolean berhasil = jadwal.pesanKursi(nomorKursi);
+
+                        if (!berhasil) {
+                            System.out.println(
+                                    "Gagal memuat kursi: " + nomorKursi);
+                            return false;
+                        }
+                    }
+                }
+
+                return true;
+            }
+
+        } catch (SQLException e) {
+
+            System.out.println("Gagal memuat kursi terpesan!");
             System.out.println("Pesan error: " + e.getMessage());
 
             return false;

@@ -1,4 +1,3 @@
-
 package cinematicket.model;
 
 import cinematicket.interfaces.MetodePembayaran;
@@ -6,25 +5,31 @@ import cinematicket.interfaces.MetodePembayaran;
 public class PembayaranQRIS implements MetodePembayaran {
 
     private boolean sudahDibayar;
+    private final boolean simulasiBerhasil;
+
+    // Menentukan hasil simulasi pembayaran QRIS.
+    public PembayaranQRIS(boolean simulasiBerhasil) {
+        this.simulasiBerhasil = simulasiBerhasil;
+    }
 
     @Override
     public boolean bayar(double total, double uangDibayar) {
 
-        // Simulasi pembayaran QRIS
-        if (total > 0) {
+        if (total > 0 && simulasiBerhasil) {
 
             sudahDibayar = true;
 
             System.out.println("\nPembayaran QRIS berhasil!");
             System.out.printf("Total pembayaran: Rp%.0f%n", total);
-            System.out.println("Status: Pembayaran berhasil (simulasi).");
+            System.out.println("Status: Berhasil (simulasi QRIS).");
 
         } else {
 
             sudahDibayar = false;
 
             System.out.println("\nPembayaran QRIS gagal!");
-            System.out.println("Total pembayaran tidak valid.");
+            System.out.printf("Total pembayaran: Rp%.0f%n", total);
+            System.out.println("Status: Gagal (simulasi QRIS).");
         }
 
         return sudahDibayar;

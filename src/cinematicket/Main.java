@@ -112,7 +112,25 @@ for (Jadwal jadwal : bioskop.getDaftarJadwal()) {
         return;
     }
 }
+// Memuat kursi yang sudah dipesan dari database.
+System.out.println("\nMemuat status kursi dari database...");
 
+for (Jadwal jadwal : bioskop.getDaftarJadwal()) {
+
+    boolean kursiTermuat =
+            jadwalDao.muatKursiTerpesan(jadwal);
+
+    if (kursiTermuat) {
+        System.out.println(
+                "Status kursi berhasil dimuat untuk jadwal: "
+                + jadwal.getIdJadwal());
+    } else {
+        System.out.println(
+                "Gagal memuat status kursi untuk jadwal: "
+                + jadwal.getIdJadwal());
+        return;
+    }
+}
         System.out.println("==================================");
         System.out.println("       SELAMAT DATANG DI CINEMA TICKET");
         System.out.println("==================================");
@@ -239,18 +257,30 @@ for (Jadwal jadwal : bioskop.getDaftarJadwal()) {
         MetodePembayaran metode;
         double uangDibayar;
 
-        if (pilihanPembayaran == 1) {
-            metode = new PembayaranTunai();
+       
+    if (pilihanPembayaran == 1) {
 
-            System.out.println("\n========== PEMBAYARAN TUNAI ==========");
-            uangDibayar = bacaNominalUang();
+        metode = new PembayaranTunai();
 
-        } else {
-            metode = new PembayaranQRIS();
+        System.out.println("\n========== PEMBAYARAN TUNAI ==========");
+        uangDibayar = bacaNominalUang();
 
-            // QRIS tidak membutuhkan input uang tunai.
-            uangDibayar = 0;
-        }
+    } else {
+
+        System.out.println("\n========== SIMULASI PEMBAYARAN QRIS ==========");
+        System.out.println("1. Simulasikan pembayaran berhasil");
+        System.out.println("2. Simulasikan pembayaran gagal");
+
+        int pilihanSimulasi = bacaPilihan(
+            "Pilih hasil simulasi QRIS", 1, 2);
+
+        // Membuat objek QRIS berdasarkan hasil simulasi.
+        metode = new PembayaranQRIS(pilihanSimulasi == 1);
+
+        // QRIS tidak membutuhkan input uang tunai.
+        uangDibayar = 0;
+    }
+
 
         // 6. Proses pembayaran.
         PembayaranService pembayaranService = new PembayaranService();
